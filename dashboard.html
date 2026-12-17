@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentinel NIDS | Network Security</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">S</div><div><b>SENTINEL</b><small>NETWORK DEFENSE</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav active" data-page="overview"><span>◫</span> Overview</button>
+    <button class="nav" data-page="datasets"><span>▤</span> Datasets & Training</button>
+    <button class="nav" data-page="analyze"><span>⌁</span> Traffic Analysis</button>
+    <button class="nav" data-page="alerts"><span>⚑</span> Threat Alerts</button>
+    <button class="nav" data-page="reports"><span>▧</span> Reports</button>
+    <div class="sidebar-bottom"><div class="status-dot"></div><div><b>System workspace</b><small>Local analysis environment</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">SECURITY OPERATIONS CENTER</div><h1 id="page-title">Overview</h1></div><div class="top-actions"><span class="secure-pill"><i></i> API connected</span><div class="avatar">NA</div></div></header>
+    <section class="page active" id="page-overview">
+      <div class="welcome"><div><div class="eyebrow light">NETWORK INTELLIGENCE</div><h2>Threat visibility starts here.</h2><p>Monitor analyzed traffic, review suspicious events and track your detection model.</p></div><div class="shield-art">⬡</div></div>
+      <div class="stat-grid">
+        <article class="stat-card"><div class="stat-head">Analyzed events <span>⌁</span></div><strong id="total-events">0</strong><small>Total recorded predictions</small></article>
+        <article class="stat-card"><div class="stat-head">Threats detected <span class="orange">⚑</span></div><strong id="threat-count">0</strong><small>Non-benign classifications</small></article>
+        <article class="stat-card"><div class="stat-head">High severity <span class="red">◈</span></div><strong id="high-count">0</strong><small>High-priority events</small></article>
+        <article class="stat-card"><div class="stat-head">Datasets uploaded <span class="blue">▤</span></div><strong id="upload-count">0</strong><small>CSV files registered</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel chart-panel"><div class="panel-title"><div><h3>Threat distribution</h3><p>Recorded event severity</p></div><span class="live-tag">● CURRENT</span></div><div class="chart-wrap"><canvas id="severity-chart"></canvas><div id="empty-chart" class="empty-chart">Analyze a dataset to populate threat insights.</div></div></article>
+        <article class="panel model-panel"><div class="panel-title"><div><h3>Detection engine</h3><p>Machine-learning readiness</p></div></div><div class="model-status"><div class="model-icon">✳</div><div><b id="model-state">Model not trained</b><small id="model-sub">Upload labelled data to begin</small></div></div><div class="divider"></div><div class="mini-row"><span>Monitoring session</span><b id="monitor-state">Stopped</b></div><div class="mini-row"><span>Analysis mode</span><b>CSV / API</b></div><button class="btn btn-primary full" data-goto="datasets">Set up detection model →</button></article>
+      </div>
+      <article class="panel"><div class="panel-title"><div><h3>Recent security events</h3><p>Latest analyzed traffic records</p></div><button class="btn btn-quiet" data-goto="alerts">View all →</button></div><div class="table-scroll"><table><thead><tr><th>TIME</th><th>SOURCE</th><th>DESTINATION</th><th>PROTOCOL</th><th>CLASSIFICATION</th><th>SEVERITY</th></tr></thead><tbody id="recent-body"><tr><td colspan="6" class="empty">No events yet. Upload and analyze a CSV dataset.</td></tr></tbody></table></div></article>
+    </section>
+    <section class="page" id="page-datasets">
+      <div class="section-intro"><div><h2>Datasets & model training</h2><p>Upload a labelled network traffic CSV and train the detection model.</p></div></div>
+      <div class="content-grid two">
+        <article class="panel"><div class="panel-title"><div><h3>Upload training dataset</h3><p>CSV format · Maximum 50 MB</p></div><span class="step-badge">01</span></div><form id="dataset-form"><label class="dropzone" for="dataset-file"><div class="upload-icon">↑</div><b>Choose a CSV file</b><span>Click to browse your computer</span><input id="dataset-file" type="file" accept=".csv" required></label><div id="dataset-file-name" class="file-name">No file selected</div><button class="btn btn-primary full" type="submit">Upload dataset</button></form><div id="upload-result" class="result-box"></div></article>
+        <article class="panel"><div class="panel-title"><div><h3>Train detection model</h3><p>Random Forest classifier</p></div><span class="step-badge">02</span></div><div class="training-info"><div class="algorithm-icon">◉</div><h4>Supervised learning pipeline</h4><p>Automatically cleans missing values, encodes categorical features, trains a classifier and saves evaluation metrics.</p><ul><li>Training / test split</li><li>Balanced Random Forest</li><li>Accuracy, precision, recall and F1</li></ul></div><button id="train-btn" class="btn btn-primary full">Train model →</button><div id="train-result" class="result-box"></div></article>
+      </div>
+      <article class="panel"><div class="panel-title"><div><h3>Uploaded datasets</h3><p>Recent files registered in this workspace</p></div></div><div class="table-scroll"><table><thead><tr><th>FILENAME</th><th>ROWS</th><th>UPLOADED</th><th>STATUS</th></tr></thead><tbody id="datasets-body"><tr><td colspan="4" class="empty">No datasets uploaded.</td></tr></tbody></table></div></article>
+      <article class="panel"><div class="panel-title"><div><h3>Model evaluation</h3><p>Performance on the held-out test split</p></div></div><div id="metrics" class="metrics-grid"><div class="empty">Train a model to display evaluation results.</div></div></article>
+    </section>
+    <section class="page" id="page-analyze">
+      <div class="section-intro"><div><h2>Traffic analysis</h2><p>Run predictions on a separate CSV dataset using your trained model.</p></div></div>
+      <article class="panel analysis-upload"><div class="analysis-symbol">⌁</div><div><h3>Analyze network traffic</h3><p>Upload a CSV with the same feature columns used during model training. A label column is not required.</p><form id="predict-form" class="inline-form"><input id="predict-file" type="file" accept=".csv" required><button class="btn btn-primary" type="submit">Analyze traffic →</button></form><div id="predict-result" class="result-box"></div></div></article>
+      <article class="panel"><div class="panel-title"><div><h3>Analysis output</h3><p>Classification results from the latest submitted file</p></div></div><div class="table-scroll"><table><thead><tr><th>SOURCE IP</th><th>DESTINATION IP</th><th>PROTOCOL</th><th>PREDICTION</th><th>RISK</th><th>SEVERITY</th></tr></thead><tbody id="prediction-body"><tr><td colspan="6" class="empty">No analysis results available.</td></tr></tbody></table></div></article>
+    </section>
+    <section class="page" id="page-alerts">
+      <div class="section-intro"><div><h2>Threat alerts</h2><p>Review suspicious classifications and risk indicators.</p></div><button class="btn btn-quiet" id="refresh-alerts">↻ Refresh</button></div>
+      <article class="panel"><div class="panel-title"><div><h3>Security event log</h3><p>Most recent recorded detection results</p></div></div><div class="table-scroll"><table><thead><tr><th>TIME</th><th>SOURCE IP</th><th>DESTINATION IP</th><th>CLASSIFICATION</th><th>SEVERITY</th><th>RISK SCORE</th></tr></thead><tbody id="alerts-body"><tr><td colspan="6" class="empty">No alerts recorded.</td></tr></tbody></table></div></article>
+    </section>
+    <section class="page" id="page-reports">
+      <div class="section-intro"><div><h2>Reports & system controls</h2><p>Export investigation data and control the application monitoring state.</p></div></div>
+      <div class="content-grid two">
+        <article class="panel"><div class="panel-title"><div><h3>Event report</h3><p>Download recorded detection events</p></div><span class="report-icon">▧</span></div><p class="muted">Export timestamps, IP addresses, protocols, predicted labels, severity and risk scores to CSV.</p><a class="btn btn-primary full link-button" href="/api/report">↓ Download event report</a></article>
+        <article class="panel"><div class="panel-title"><div><h3>Monitoring control</h3><p>Session state control</p></div><span class="report-icon">◉</span></div><p class="muted">This control records a monitoring session state. It does not capture live packets in this version.</p><div class="control-row"><button class="btn btn-primary" id="start-monitor">Start session</button><button class="btn btn-outline" id="stop-monitor">Stop session</button></div><div id="monitor-result" class="result-box"></div></article>
+      </div>
+      <article class="panel"><h3>System information</h3><div class="system-list"><div><span>Backend framework</span><b>FastAPI</b></div><div><span>Machine learning</span><b>Scikit-learn · Random Forest</b></div><div><span>Event storage</span><b>SQLite</b></div><div><span>Input format</span><b>CSV</b></div><div><span>Health endpoint</span><a href="/health" target="_blank">Open health status ↗</a></div><div><span>API documentation</span><a href="/docs" target="_blank">Open API docs ↗</a></div></div></article>
+    </section>
+    <footer> SENTINEL NIDS <span>Network Threat Detection · Academic project prototype</span></footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/static/script.js"></script>
+</body></html>
